@@ -1,7 +1,8 @@
 import json,re,subprocess,concurrent.futures,sys
 from pathlib import Path
+from scan_artifacts import ARTIFACTS
 sys.stdout.reconfigure(encoding='utf-8')
-W=Path(__file__).parent;D=json.loads((W/'scan.json').read_text(encoding='utf-8'))
+W=Path(__file__).parent;D=json.loads((ARTIFACTS / 'scan.json').read_text(encoding='utf-8'))
 TOK=re.compile(r'"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\'|//(?:\\\n|[^\n])*|/\*[\s\S]*?(?:\*/|$)')
 TYPO=re.compile(r'\b(?:fropen|freeopen|froepen|freopne|frepoen|feropen|freoper|frozpen|feopen|freout|freclose)\s*\(')
 candidates=[]

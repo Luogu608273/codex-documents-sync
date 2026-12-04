@@ -1,9 +1,10 @@
 import json,re,collections,sys
 from pathlib import Path
 import io_audit as A
+from scan_artifacts import ARTIFACTS
 sys.stdout.reconfigure(encoding='utf-8')
 W=Path(__file__).parent;OUT=W.parent/'outputs'
-D=A.D;M={d['path']:d for d in D};I=json.loads((W/'io_audit.json').read_text(encoding='utf-8'));F=json.loads((W/'floyd_verified.json').read_text(encoding='utf-8'))
+D=A.D;M={d['path']:d for d in D};I=json.loads((ARTIFACTS / 'io_audit.json').read_text(encoding='utf-8'));F=json.loads((W/'floyd_verified.json').read_text(encoding='utf-8'))
 TY=re.compile(r'\b(?:fropen|freeopen|froepen|freopne|frepoen|feropen|freoper|frozpen|feopen|freout|freclose)\s*\(')
 G=collections.defaultdict(dict)
 def put(g,p,note=''):

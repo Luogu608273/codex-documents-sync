@@ -1,9 +1,10 @@
 import json,re,sys
 from pathlib import Path
 from collections import Counter
+from scan_artifacts import ARTIFACTS
 sys.stdout.reconfigure(encoding='utf-8')
 W=Path(__file__).parent
-D=json.loads((W/'scan.json').read_text(encoding='utf-8'))
+D=json.loads((ARTIFACTS / 'scan.json').read_text(encoding='utf-8'))
 # Comments consume escaped newlines, as C/C++ line splicing requires.
 TOK=re.compile(r'"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\'|//(?:\\\n|[^\n])*|/\*[\s\S]*?(?:\*/|$)')
 def strip(s,strings=False):
@@ -64,7 +65,7 @@ for d in D:
  gin=any(c['name'] in [task+'.in','./'+task+'.in'] and c['mode']=='r' and c['stream']=='stdin' for c in calls)
  gout=any(c['name'] in [task+'.out','./'+task+'.out'] and c['mode']=='w' and c['stream']=='stdout' for c in calls)
  R.append({'path':d['path'],'empty':not s.strip(),'hasio':hasio,'commented':commented,'literal_good_pair':gin and gout,'calls':calls,'unknown':unknown})
-(W/'io_audit.json').write_text(json.dumps(R,ensure_ascii=False,indent=2),encoding='utf-8')
+(ARTIFACTS / 'io_audit.json').write_text(json.dumps(R,ensure_ascii=False,indent=2),encoding='utf-8')
 print(Counter(('empty' if r['empty'] else 'comment_noio' if r['commented'] and not r['hasio'] else 'never_io' if not r['hasio'] else 'comment_with_io' if r['commented'] else 'io') for r in R))
 print('unknown',[(r['path'],r['unknown']) for r in R if r['unknown']])
 print('pascal',[(r['path'],r['hasio']) for r in R if r['path'].endswith('.pas')])

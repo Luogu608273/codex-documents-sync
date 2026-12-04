@@ -1,8 +1,9 @@
 import json,re,sys,subprocess,concurrent.futures
 from pathlib import Path
+from scan_artifacts import ARTIFACTS
 sys.stdout.reconfigure(encoding='utf-8')
 W=Path(__file__).parent
-D=json.loads((W/'scan.json').read_text(encoding='utf-8'))
+D=json.loads((ARTIFACTS / 'scan.json').read_text(encoding='utf-8'))
 TOK=re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?(?:\*/|$)')
 def strip(s):return TOK.sub(lambda m:re.sub(r'[^\n]',' ',m[0]) if m[0].startswith(('//','/*')) else m[0],s)
 F=[]

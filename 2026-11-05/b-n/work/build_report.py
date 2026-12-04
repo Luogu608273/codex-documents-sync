@@ -1,9 +1,10 @@
 from pathlib import Path
 import json,re,collections
+from scan_artifacts import ARTIFACTS
 W=Path(__file__).parent;OUT=W.parent/'outputs'
-D=json.loads((W/'scan.json').read_text(encoding='utf-8'));M={d['path']:d for d in D}
-C=json.loads((W/'comments.json').read_text(encoding='utf-8'))
-I=json.loads((W/'io_audit.json').read_text(encoding='utf-8'));IM={r['path']:r for r in I}
+D=json.loads((ARTIFACTS / 'scan.json').read_text(encoding='utf-8'));M={d['path']:d for d in D}
+C=json.loads((ARTIFACTS / 'comments.json').read_text(encoding='utf-8'))
+I=json.loads((ARTIFACTS / 'io_audit.json').read_text(encoding='utf-8'));IM={r['path']:r for r in I}
 F=json.loads((W/'floyd_verified.json').read_text(encoding='utf-8'))
 E=[]
 def frag(path,a,b):

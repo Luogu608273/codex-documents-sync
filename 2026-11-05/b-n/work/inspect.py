@@ -1,8 +1,8 @@
 import json,re,sys
-from pathlib import Path
+from scan_artifacts import ARTIFACTS
 sys.stdout.reconfigure(encoding='utf-8')
-D=json.loads(Path('work/scan.json').read_text(encoding='utf-8'))
-C=json.loads(Path('work/comments.json').read_text(encoding='utf-8'))
+D=json.loads((ARTIFACTS / 'scan.json').read_text(encoding='utf-8'))
+C=json.loads((ARTIFACTS / 'comments.json').read_text(encoding='utf-8'))
 if sys.argv[1]=='comments':
  for i in range(int(sys.argv[2]),min(int(sys.argv[3]),len(C))):
   c=C[i];t=c['text']

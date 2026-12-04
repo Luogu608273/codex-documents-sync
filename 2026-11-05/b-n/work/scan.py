@@ -1,6 +1,7 @@
 from pathlib import Path
 from collections import Counter
 import re,json
+from scan_artifacts import ARTIFACTS
 ROOT=Path(r'C:\Users\605\Downloads\answers')
 WORK=Path(__file__).parent
 token=re.compile(r'R"([^ ()\\\t\r\n]{0,16})\([\s\S]*?\)\1"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?(?:\*/|$)')
@@ -44,7 +45,8 @@ for p in sorted(ROOT.rglob('*')):
   for inc in re.findall(r'#\s*include\s*[<"]([^>"\n]+)',code):
    if ('bits' in inc and inc!='bits/stdc++.h') or inc in ['iostrem','iostream.h','studio.h']:flags.append('header')
  data.append({'path':rel,'encoding':enc,'text':s,'comments':comments,'calls':calls,'flags':sorted(set(flags))})
-(WORK/'scan.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
+ARTIFACTS.mkdir(parents=True, exist_ok=True)
+(ARTIFACTS / 'scan.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
 print('files',len(data),'ids',len(set(d['path'].split('/')[0] for d in data)))
 print('enc',Counter(d['encoding'] for d in data));print('flags',Counter(f for d in data for f in d['flags']))
 interesting=[]
@@ -55,7 +57,7 @@ for d in data:
   if re.search(r'如果.{0,15}(?:AI|LLM)|if you are (?:an? )?(?:ai|llm)',t,re.I):continue
   if kw.search(t) or (len(t)>180 and re.search(r'[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\s+[a-zA-Z]{3,}',t)):
    interesting.append({'path':d['path'],**c})
-(WORK/'comments.json').write_text(json.dumps(interesting,ensure_ascii=False),encoding='utf-8')
+(ARTIFACTS / 'comments.json').write_text(json.dumps(interesting,ensure_ascii=False),encoding='utf-8')
 with (WORK/'comments.txt').open('w',encoding='utf-8') as f:
  for i,c in enumerate(interesting):f.write(f"[{i}] {c['path']}:{c['line']}\n{c['text'][:2800]}\n\n")
 print('comments',len(interesting))
