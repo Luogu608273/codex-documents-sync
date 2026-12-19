@@ -34,6 +34,11 @@ public static class ScheduledSleep {
 if ($ValidateOnly) { Write-Output 'Compilation and sleep privilege validated; no sleep performed.'; exit 0 }
 $scheduledTime = [DateTimeOffset]::Parse('2026-12-19T17:30:00+08:00')
 $now = [DateTimeOffset]::Now
-if ($now -lt $scheduledTime -or $now -gt $scheduledTime.AddMinutes(5)) { throw 'Outside the authorized sleep time window.' }
+if ($now -lt $scheduledTime.AddMinutes(-2) -or $now -gt $scheduledTime.AddMinutes(5)) { throw 'Outside the authorized sleep time window.' }
+while ([DateTimeOffset]::Now -lt $scheduledTime) {
+    $remaining = ($scheduledTime - [DateTimeOffset]::Now).TotalMilliseconds
+    if ($remaining -gt 0) { Start-Sleep -Milliseconds ([int][Math]::Min(1000, [Math]::Ceiling($remaining))) }
+}
 [ScheduledSleep]::Sleep()
+
 
