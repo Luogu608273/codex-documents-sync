@@ -1,8 +1,8 @@
 // FlClash：当前订阅 → 扩展 → 脚本。
-// 仅追加一个组，并在原规则之前添加 ChatGPT 相关规则。
+// 仅追加一个组，并在原规则之前添加 ChatGPT、Gemini 和 Google AI Studio 规则。
 // 美国节点按订阅名称中的“美国”识别，不能据此验证实际出口地区。
 function main(config) {
-  const groupName = "🤖 ChatGPT 美国";
+  const groupName = "AI 美国";
   const usNodes = (config.proxies || [])
     .filter(p => typeof p.name === "string" && p.name.includes("美国"))
     .map(p => p.name);
@@ -44,6 +44,30 @@ function main(config) {
     "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
     "DOMAIN,production-openaicom-storage.azureedge.net"
 ];
+  // Gemini 网页和 AI Studio 的入口及后端。共享的 Google 域名沿用原规则。
+  const googleAiMatches = [
+    "DOMAIN-SUFFIX,gemini.google.com",
+    "DOMAIN-SUFFIX,gemini.google",
+    "DOMAIN-SUFFIX,aistudio.google.com",
+    "DOMAIN-SUFFIX,ai.studio",
+    "DOMAIN,ai.google.dev",
+    "DOMAIN,bard.google.com",
+    "DOMAIN,makersuite.google.com",
+    "DOMAIN,generativeai.google",
+    "DOMAIN,gemini.gstatic.com",
+    "DOMAIN,geminiweb-pa.clients.google.com",
+    "DOMAIN,geminiweb-pa.clients6.google.com",
+    "DOMAIN,alkalicore-pa.clients.google.com",
+    "DOMAIN,alkalicore-pa.clients6.google.com",
+    "DOMAIN,alkalimakersuite-pa.clients.google.com",
+    "DOMAIN,alkalimakersuite-pa.clients6.google.com",
+    "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
+    "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com",
+    "DOMAIN,generativelanguage.googleapis.com",
+    "DOMAIN,geller-pa.googleapis.com",
+    "DOMAIN,proactivebackend-pa.googleapis.com",
+    "DOMAIN,robinfrontend-pa.googleapis.com"
+  ];
   // OpenAI 官方语音 IP 快照；更新时间：2026-11-16T01:33:53.175979+00:00。
   // 来源：https://openai.com/chatgpt-voice.json；未来可能变化。
   const voicePrefixes = [
@@ -462,7 +486,8 @@ function main(config) {
   const addedRules = domainMatches.map(r => r + "," + groupName)
     .concat(voicePrefixes.map(ip =>
       (ip.includes(":") ? "IP-CIDR6," : "IP-CIDR,") + ip + "," + groupName + ",no-resolve"
-    ));
+    ))
+    .concat(googleAiMatches.map(r => r + "," + groupName));
   const oldRules = config.rules || [];
   // 原规则逐条保留且相对顺序不变；重复执行时不重复添加前缀。
   const alreadyAdded = addedRules.every((rule, i) => oldRules[i] === rule);
